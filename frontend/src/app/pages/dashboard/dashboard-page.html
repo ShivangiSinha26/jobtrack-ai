@@ -1,0 +1,74 @@
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">Hi {{ auth.currentUser()?.fullName }}, here's how your job search is going.</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/jobs/new">+ Add application</a>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+@if (data(); as d) {
+  <section class="stats-grid">
+    <div class="card stat">
+      <span class="stat-label">Total applications</span>
+      <span class="stat-value">{{ d.total }}</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Applied in last 7 days</span>
+      <span class="stat-value">{{ d.appliedLast7Days }}</span>
+      <span class="stat-hint">{{ d.appliedLast30Days }} in the last 30 days</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Response rate</span>
+      <span class="stat-value">{{ d.responseRate }}%</span>
+      <span class="stat-hint">Reached interview or offer</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Average match score</span>
+      <span class="stat-value">{{ d.byStatus.Offer}}</span>
+      <span class="stat-hint">From resume matches</span>
+    </div>
+  </section>
+
+  <section class="two-columns">
+    <div class="card">
+      <h2>By status</h2>
+      @for (status of statuses; track status) {
+        <div class="bar-row">
+          <span class="bar-label">{{ status }}</span>
+          <div class="bar-track">
+            <div [class]="'bar-fill fill-' + status.toLowerCase()" [style.width.%]="barWidth(d.byStatus[status])"></div>
+          </div>
+          <span class="bar-count">{{ d.byStatus[status] }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Recently added</h2>
+        <a routerLink="/jobs">View all</a>
+      </div>
+      @if (d.recent.length === 0) {
+        <p class="muted">No applications yet. <a routerLink="/jobs/new">Add your first one</a>.</p>
+      } @else {
+        <ul class="recent-list">
+          @for (job of d.recent; track job.id) {
+            <li>
+              <a [routerLink]="['/jobs', job.id]">
+                <strong>{{ job.company }}</strong>
+                <span class="muted"> · {{ job.role }}</span>
+              </a>
+              <app-status-badge [status]="job.status" />
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+} @else if (!error()) {
+  <p class="muted">Loading…</p>
+}

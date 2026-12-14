@@ -29,6 +29,14 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<ITokenService, TokenService>();
 
+// CORS: allow the Angular app (a different origin, http://localhost:4200) to call this API from the browser
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options =>
+    options.AddDefaultPolicy(policy => policy
+        .WithOrigins(allowedOrigins)
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
+
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -62,7 +70,8 @@ else
     // Locally we run on plain http://localhost:5080; in production, force HTTPS
     app.UseHttpsRedirection();
 }
-           // 0. Allow the Angular origin (must run before auth)
+
+app.UseCors();              // 0. Allow the Angular origin (must run before auth)
 app.UseAuthentication();    // 1. Who are you? (reads and validates the token)
 app.UseAuthorization();     // 2. Are you allowed? (checks [Authorize])
 app.MapControllers();

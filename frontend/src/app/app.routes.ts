@@ -1,3 +1,24 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/auth.guard';
+import { DashboardPage } from './pages/dashboard/dashboard-page';
+import { LoginPage } from './pages/login/login-page';
+import { RegisterPage } from './pages/register/register-page';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  // Public pages (only when logged out)
+  { path: 'login', component: LoginPage, canActivate: [guestGuard], title: 'Log in · JobTrack AI' },
+  { path: 'register', component: RegisterPage, canActivate: [guestGuard], title: 'Register · JobTrack AI' },
+
+  // Private pages (only when logged in)
+  {
+    path: '',
+    canActivate: [authGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: 'dashboard', component: DashboardPage, title: 'Dashboard · JobTrack AI' },
+    ],
+  },
+
+  // Any unknown URL
+  { path: '**', redirectTo: '' },
+];
