@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211220128_InitialCreate";
+    public override string LastMigrationId => "20261212210456_AddUsers";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -68,9 +68,63 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(20)
                     .HasColumnType("nvarchar(20)");
 
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
+
                 b.HasKey("Id");
 
+                b.HasIndex("UserId");
+
                 b.ToTable("JobApplications");
+            });
+
+        modelBuilder.Entity("JobTrack.Api.Models.User", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<string>("FullName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("PasswordHash")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Email")
+                    .IsUnique();
+
+                b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("JobTrack.Api.Models.JobApplication", b =>
+            {
+                b.HasOne("JobTrack.Api.Models.User", "User")
+                    .WithMany("JobApplications")
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("JobTrack.Api.Models.User", b =>
+            {
+                b.Navigation("JobApplications");
             });
 #pragma warning restore 612, 618
     }

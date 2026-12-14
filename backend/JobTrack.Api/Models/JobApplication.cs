@@ -37,4 +37,6 @@ public class JobApplication
     public string? Notes { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public int UserId { get; set; }                     // Foreign key to the User table
+    public User? User { get; set; }                    // Navigation property to the User
 }

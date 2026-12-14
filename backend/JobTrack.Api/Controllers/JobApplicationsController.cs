@@ -1,13 +1,16 @@
 using JobTrack.Api.Data;
 using JobTrack.Api.Dtos;
+using JobTrack.Api.Extensions;
 using JobTrack.Api.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace JobTrack.Api.Controllers;
 
-[ApiController]            //turns on automatic model validation(400 bad request on invalid response)
-[Route("api/[controller]")]        // [controller] = "JobApplications" ->url
+[ApiController]
+[Authorize]                           // Every endpoint here needs a valid token (else 401)
+[Route("api/[controller]")]           // → /api/jobapplications
 public class JobApplicationsController : ControllerBase
 {
     private readonly AppDbContext _db;
@@ -17,43 +20,57 @@ public class JobApplicationsController : ControllerBase
         _db = db;
     }
 
-    // GET: api/JobApplications  --> all jobs
-    // GET: api/JobApplications?status=Offer  -->only job with that status  --> single job
+    // GET /api/jobapplications?status=Interview&search=micro
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<JobApplicationResponse>>> GetAll([FromQuery] 
-    ApplicationStatus? status)
+    public async Task<ActionResult<IEnumerable<JobApplicationResponse>>> GetAll(
+        [FromQuery] ApplicationStatus? status,
+        [FromQuery] string? search)
     {
-        var query = _db.JobApplications.AsNoTracking(); // no tracking for read only queries
+        var userId = User.GetUserId();
+
+        var query = _db.JobApplications
+            .AsNoTracking()
+            .Where(j => j.UserId == userId);          // Only MY jobs
 
         if (status.HasValue)
         {
             query = query.Where(j => j.Status == status.Value);
         }
 
-        var jobs =await query.OrderByDescending(j => j.AppliedOn)
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(j => j.Company.Contains(term) || j.Role.Contains(term));
+        }
+
+        var jobs = await query
+            .OrderByDescending(j => j.AppliedOn)
+            .ThenByDescending(j => j.Id)
             .ToListAsync();
 
         return Ok(jobs.Select(j => j.ToResponse()));
     }
 
-    // GET /api/JobApplications/5
+    // GET /api/jobapplications/5
     [HttpGet("{id:int}")]
     public async Task<ActionResult<JobApplicationResponse>> GetById(int id)
     {
-        var job = await _db.JobApplications.AsNoTracking()
-            .FirstOrDefaultAsync(j => j.Id == id);
-        if (job is null)
-        {
-            return NotFound();  
-        }
-        return Ok(job.ToResponse());  
+        var userId = User.GetUserId();
+
+        var job = await _db.JobApplications
+            .AsNoTracking()
+            .FirstOrDefaultAsync(j => j.Id == id && j.UserId == userId);
+
+        return job is null ? NotFound() : Ok(job.ToResponse());
     }
 
+    // POST /api/jobapplications
     [HttpPost]
-    public async Task<ActionResult<JobApplicationResponse>> Create(JobAppliccationRequest request)
+    public async Task<ActionResult<JobApplicationResponse>> Create(JobApplicationRequest request)
     {
         var job = new JobApplication
         {
+            UserId = User.GetUserId(),                       // Owner comes from the token, never from the client
             Company = request.Company.Trim(),
             Role = request.Role.Trim(),
             Location = request.Location,
@@ -69,13 +86,18 @@ public class JobApplicationsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = job.Id }, job.ToResponse());
     }
 
+    // PUT /api/jobapplications/5
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> Update(int id, JobAppliccationRequest request)
+    public async Task<ActionResult<JobApplicationResponse>> Update(int id, JobApplicationRequest request)
     {
-        var job = await _db.JobApplications.FindAsync(id);
+        var userId = User.GetUserId();
+
+        var job = await _db.JobApplications
+            .FirstOrDefaultAsync(j => j.Id == id && j.UserId == userId);
+
         if (job is null)
         {
-            return NotFound();
+            return NotFound();      // Also returned for OTHER users' jobs, so we don't reveal they exist
         }
 
         job.Company = request.Company.Trim();
@@ -87,14 +109,18 @@ public class JobApplicationsController : ControllerBase
         job.Notes = request.Notes;
 
         await _db.SaveChangesAsync();
-
         return Ok(job.ToResponse());
     }
 
+    // DELETE /api/jobapplications/5
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeleteJobApplication(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        var job = await _db.JobApplications.FindAsync(id);
+        var userId = User.GetUserId();
+
+        var job = await _db.JobApplications
+            .FirstOrDefaultAsync(j => j.Id == id && j.UserId == userId);
+
         if (job is null)
         {
             return NotFound();
@@ -102,7 +128,6 @@ public class JobApplicationsController : ControllerBase
 
         _db.JobApplications.Remove(job);
         await _db.SaveChangesAsync();
-
         return NoContent();
     }
 }

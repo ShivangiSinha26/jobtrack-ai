@@ -3,7 +3,7 @@ using JobTrack.Api.Models;
 
 namespace JobTrack.Api.Dtos;
 
-public class JobAppliccationRequest
+public class JobApplicationRequest
 {
     [Required, MaxLength(200)]
     public string Company { get; set; } = string.Empty;
@@ -34,7 +34,7 @@ public record JobApplicationResponse
     string? Location,
     string? JobUrl,
     ApplicationStatus Status,
-    DateOnly? AppliedOn,
+    DateOnly AppliedOn,
     string? Notes,
     DateTime CreatedAt
 );

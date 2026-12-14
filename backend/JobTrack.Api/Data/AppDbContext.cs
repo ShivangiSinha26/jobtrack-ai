@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<JobApplication> JobApplications => Set<JobApplication>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -21,5 +22,17 @@ public class AppDbContext : DbContext
             .Property(j => j.Status)
             .HasConversion<string>()
             .HasMaxLength(20);
+        
+        //no two users can have the same email address
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Email)
+            .IsUnique();
+
+        // one user -> many job applications. delete a user, delete their job applications
+        modelBuilder.Entity<JobApplication>()
+            .HasOne(j => j.User)
+            .WithMany(u => u.JobApplications)
+            .HasForeignKey(j => j.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
