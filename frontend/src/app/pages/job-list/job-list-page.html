@@ -1,0 +1,71 @@
+<div class="page-header">
+  <div>
+    <h1>Applications</h1>
+    <p class="muted">Every job you've saved or applied to.</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/jobs/new">+ Add application</a>
+</div>
+
+<div class="card filters">
+  <select [ngModel]="status" (ngModelChange)="onStatusChange($event)" aria-label="Filter by status">
+    <option value="">All statuses</option>
+    @for (s of statuses; track s) {
+      <option [value]="s">{{ s }}</option>
+    }
+  </select>
+  <input
+    type="search"
+    placeholder="Search company or role…"
+    aria-label="Search company or role"
+    [(ngModel)]="search"
+    (keyup.enter)="load()"
+  />
+  <button class="btn" type="button" (click)="load()">Search</button>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (jobs().length === 0) {
+  <div class="card empty-state">
+    <p>No applications found.</p>
+    <a class="btn btn-primary" routerLink="/jobs/new">Add an application</a>
+  </div>
+} @else {
+  <div class="card table-card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Applied on</th>
+          <th>Match</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (job of jobs(); track job.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/jobs', job.id]"><strong>{{ job.company }}</strong></a>
+              @if (job.location) {
+                <div class="muted small">{{ job.location }}</div>
+              }
+            </td>
+            <td>{{ job.role }}</td>
+            <td><app-status-badge [status]="job.status" /></td>
+            <td>{{ job.appliedOn | date: 'mediumDate' }}</td>
+            <td class="actions-col">
+              <a class="btn btn-small" [routerLink]="['/jobs', job.id, 'edit']">Edit</a>
+              <button class="btn btn-small btn-danger" type="button" (click)="remove(job)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -1,0 +1,53 @@
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+@if (job(); as j) {
+  <div class="page-header">
+    <div>
+      <a class="back-link" routerLink="/jobs">← Applications</a>
+      <h1>{{ j.role }} <span class="muted">at</span> {{ j.company }}</h1>
+      <div class="meta">
+        <app-status-badge [status]="j.status" />
+        <span>Applied {{ j.appliedOn | date: 'mediumDate' }}</span>
+        @if (j.location) {
+          <span>· {{ j.location }}</span>
+        }
+        @if (j.jobUrl) {
+          <a [href]="j.jobUrl" target="_blank" rel="noopener noreferrer">Job posting ↗</a>
+        }
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="btn" [routerLink]="['/jobs', j.id, 'edit']">Edit</a>
+      <button class="btn btn-danger" type="button" (click)="remove(j)">Delete</button>
+    </div>
+  </div>
+
+  <section class="two-columns">
+    <div class="card">
+      <h2>Resume match</h2>
+      <dl class="details">
+        <dt>Company</dt>
+        <dd>{{ j.company }}</dd>
+        <dt>Role</dt>
+        <dd>{{ j.role }}</dd>
+        <dt>Location</dt>
+        <dd>{{ j.location }}</dd>
+        <dt>Status</dt>
+        <dd><app-status-badge [status]="j.status" /></dd>
+        <dt>Applied on</dt>
+        <dd>{{ j.appliedOn | date: 'mediumDate' }}</dd>
+        <dt>Added</dt>
+        <dd>{{ j.createdAt | date: 'mediumDate' }}</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h2>Notes</h2>
+      <p class="pre-wrap">{{ j.notes || 'No notes yet.' }}</p>
+    </div>
+  </section>
+} @else if (!error()) {
+  <p class="muted">Loading…</p>
+}

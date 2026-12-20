@@ -1,0 +1,73 @@
+<div class="page-header">
+  <div>
+    <a class="back-link" routerLink="/jobs">← Applications</a>
+    <h1>{{ isEdit() ? 'Edit application' : 'Add application' }}</h1>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else {
+  <form class="card form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-grid">
+      <label class="field">
+        <span>Company *</span>
+        <input type="text" formControlName="company" />
+        @if (isInvalid('company')) {
+          <small class="error-text">Company is required (max 200 characters).</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Role *</span>
+        <input type="text" formControlName="role" placeholder="e.g. Full Stack Developer" />
+        @if (isInvalid('role')) {
+          <small class="error-text">Role is required (max 200 characters).</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Location</span>
+        <input type="text" formControlName="location" placeholder="e.g. Bengaluru (Hybrid)" />
+      </label>
+
+      <label class="field">
+        <span>Job posting URL</span>
+        <input type="url" formControlName="jobUrl" placeholder="https://…" />
+        @if (isInvalid('jobUrl')) {
+          <small class="error-text">Enter a full link starting with http:// or https://</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Status *</span>
+        <select formControlName="status">
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Applied on *</span>
+        <input type="date" formControlName="appliedOn" />
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Notes</span>
+      <textarea formControlName="notes" rows="3" placeholder="Referral, recruiter name, interview dates…"></textarea>
+    </label>
+
+    <div class="form-actions">
+      <a class="btn" routerLink="/jobs">Cancel</a>
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Add application' }}
+      </button>
+    </div>
+  </form>
+}
