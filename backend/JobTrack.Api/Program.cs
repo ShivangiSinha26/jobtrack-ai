@@ -29,6 +29,22 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<ITokenService, TokenService>();
 
+// Resume matching: use Azure OpenAI if it's configured, otherwise the free keyword matcher
+var aiSection = builder.Configuration.GetSection(AzureOpenAiOptions.SectionName);
+builder.Services.Configure<AzureOpenAiOptions>(aiSection);
+var aiOptions = aiSection.Get<AzureOpenAiOptions>() ?? new AzureOpenAiOptions();
+
+if (aiOptions.IsConfigured)
+{
+    // AddHttpClient gives the class a managed HttpClient (avoids socket exhaustion)
+    builder.Services.AddHttpClient<IResumeMatcher, AzureOpenAiResumeMatcher>(client =>
+        client.Timeout = TimeSpan.FromSeconds(60));
+}
+else
+{
+    builder.Services.AddSingleton<IResumeMatcher, KeywordResumeMatcher>();
+}
+
 // CORS: allow the Angular app (a different origin, http://localhost:4200) to call this API from the browser
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
@@ -70,6 +86,9 @@ else
     // Locally we run on plain http://localhost:5080; in production, force HTTPS
     app.UseHttpsRedirection();
 }
+
+app.Logger.LogInformation("Resume matching engine: {Engine}",
+    aiOptions.IsConfigured ? AzureOpenAiResumeMatcher.EngineName : KeywordResumeMatcher.EngineName);
 
 app.UseCors();              // 0. Allow the Angular origin (must run before auth)
 app.UseAuthentication();    // 1. Who are you? (reads and validates the token)

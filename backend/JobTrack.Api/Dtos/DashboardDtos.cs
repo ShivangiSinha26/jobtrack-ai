@@ -6,4 +6,5 @@ public record DashboardResponse(
     int AppliedLast7Days,
     int AppliedLast30Days,
     double ResponseRate,                      // % of sent applications that reached Interview or Offer             // null if no job has been matched yet
+    double? AverageMatchScore,                  // null if no job has been matched yet
     IReadOnlyList<JobApplicationResponse> Recent);

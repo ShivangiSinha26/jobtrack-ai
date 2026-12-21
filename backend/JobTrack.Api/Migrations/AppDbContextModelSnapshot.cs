@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212210456_AddUsers";
+    public override string LastMigrationId => "20261221180538_AddResumeMatch";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -46,6 +46,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2");
 
+                b.Property<string>("JobDescription")
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<string>("JobUrl")
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
@@ -53,6 +56,28 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Location")
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
+
+                b.Property<string>("MatchEngine")
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<int?>("MatchScore")
+                    .HasColumnType("int");
+
+                b.Property<string>("MatchSummary")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<DateTime?>("MatchedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("MatchedKeywords")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("MissingKeywords")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
 
                 b.Property<string>("Notes")
                     .HasMaxLength(2000)
@@ -101,6 +126,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("PasswordHash")
                     .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("ResumeText")
                     .HasColumnType("nvarchar(max)");
 
                 b.HasKey("Id");

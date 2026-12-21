@@ -2,6 +2,7 @@ using JobTrack.Api.Data;
 using JobTrack.Api.Dtos;
 using JobTrack.Api.Extensions;
 using JobTrack.Api.Models;
+using JobTrack.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,10 +15,12 @@ namespace JobTrack.Api.Controllers;
 public class JobApplicationsController : ControllerBase
 {
     private readonly AppDbContext _db;
+    private readonly IResumeMatcher _matcher;
 
-    public JobApplicationsController(AppDbContext db)
+    public JobApplicationsController(AppDbContext db, IResumeMatcher matcher)
     {
         _db = db;
+        _matcher = matcher;
     }
 
     // GET /api/jobapplications?status=Interview&search=micro
@@ -77,7 +80,8 @@ public class JobApplicationsController : ControllerBase
             JobUrl = request.JobUrl,
             Status = request.Status,
             AppliedOn = request.AppliedOn ?? DateOnly.FromDateTime(DateTime.UtcNow),
-            Notes = request.Notes
+            Notes = request.Notes,
+            JobDescription = request.JobDescription
         };
 
         _db.JobApplications.Add(job);
@@ -100,6 +104,12 @@ public class JobApplicationsController : ControllerBase
             return NotFound();      // Also returned for OTHER users' jobs, so we don't reveal they exist
         }
 
+        // If the job description changed, the old match result is out of date
+        if (job.JobDescription != request.JobDescription)
+        {
+            job.ClearMatch();
+        }
+
         job.Company = request.Company.Trim();
         job.Role = request.Role.Trim();
         job.Location = request.Location;
@@ -107,6 +117,7 @@ public class JobApplicationsController : ControllerBase
         job.Status = request.Status;
         job.AppliedOn = request.AppliedOn ?? job.AppliedOn;
         job.Notes = request.Notes;
+        job.JobDescription = request.JobDescription;
 
         await _db.SaveChangesAsync();
         return Ok(job.ToResponse());
@@ -129,5 +140,56 @@ public class JobApplicationsController : ControllerBase
         _db.JobApplications.Remove(job);
         await _db.SaveChangesAsync();
         return NoContent();
+    }
+
+    // POST /api/jobapplications/5/match
+    // Compares the user's resume (from Profile) with this job's description and saves the result.
+    [HttpPost("{id:int}/match")]
+    public async Task<ActionResult<JobApplicationResponse>> Match(int id, CancellationToken cancellationToken)
+    {
+        var userId = User.GetUserId();
+
+        var job = await _db.JobApplications
+            .FirstOrDefaultAsync(j => j.Id == id && j.UserId == userId, cancellationToken);
+
+        if (job is null)
+        {
+            return NotFound();
+        }
+
+        if (string.IsNullOrWhiteSpace(job.JobDescription))
+        {
+            return BadRequest(new { message = "Add the job description to this application first (click Edit)." });
+        }
+
+        var resumeText = await _db.Users
+            .Where(u => u.Id == userId)
+            .Select(u => u.ResumeText)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (string.IsNullOrWhiteSpace(resumeText))
+        {
+            return BadRequest(new { message = "Add your resume text on the Profile page first." });
+        }
+
+        MatchResult result;
+        try
+        {
+            result = await _matcher.MatchAsync(resumeText, job.JobDescription, cancellationToken);
+        }
+        catch (ResumeMatchException ex)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, new { message = ex.Message });   // 502: an upstream service failed
+        }
+
+        job.MatchScore = result.Score;
+        job.MatchSummary = result.Summary;
+        job.MatchedKeywords = JobApplicationMappings.JoinKeywords(result.MatchedKeywords);
+        job.MissingKeywords = JobApplicationMappings.JoinKeywords(result.MissingKeywords);
+        job.MatchEngine = result.Engine;
+        job.MatchedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync(cancellationToken);
+        return Ok(job.ToResponse());
     }
 }

@@ -14,6 +14,7 @@ public class User
 
     [Required]
     public string PasswordHash { get; set; } = string.Empty;
+    public string? ResumeText { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public List<JobApplication> JobApplications { get; set; } = new();

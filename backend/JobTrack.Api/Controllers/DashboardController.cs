@@ -50,6 +50,10 @@ public class DashboardController : ControllerBase
         var responses = byStatus[nameof(ApplicationStatus.Interview)] + byStatus[nameof(ApplicationStatus.Offer)];
         var responseRate = sent == 0 ? 0 : Math.Round(responses * 100.0 / sent, 1);
 
+        var averageScore = await myJobs
+            .Where(j => j.MatchScore != null)
+            .AverageAsync(j => (double?)j.MatchScore);
+
         var recent = await myJobs
             .OrderByDescending(j => j.CreatedAt)
             .Take(5)
@@ -61,6 +65,7 @@ public class DashboardController : ControllerBase
             last7Days,
             last30Days,
             responseRate,
+            averageScore is null ? null : Math.Round(averageScore.Value, 1),
             recent.Select(j => j.ToResponse()).ToList()));
     }
 }

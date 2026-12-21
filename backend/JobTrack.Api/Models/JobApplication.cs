@@ -39,4 +39,38 @@ public class JobApplication
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public int UserId { get; set; }                     // Foreign key to the User table
     public User? User { get; set; }                    // Navigation property to the User
+        // ---------- Resume match (Phase 5) ----------
+
+    // The full job description text pasted by the user (no MaxLength = nvarchar(max))
+    public string? JobDescription { get; set; }
+
+    // 0–100: how well the user's resume matches this job
+    public int? MatchScore { get; set; }
+
+    [MaxLength(2000)]
+    public string? MatchSummary { get; set; }
+
+    // Stored as comma-separated text, e.g. "C#, Angular, Azure"
+    [MaxLength(2000)]
+    public string? MatchedKeywords { get; set; }
+
+    [MaxLength(2000)]
+    public string? MissingKeywords { get; set; }
+
+    // Which engine produced the result: "Azure OpenAI" or "Keyword analysis"
+    [MaxLength(50)]
+    public string? MatchEngine { get; set; }
+
+    public DateTime? MatchedAt { get; set; }
+
+    // Called when the job description changes, because the old result no longer applies
+    public void ClearMatch()
+    {
+        MatchScore = null;
+        MatchSummary = null;
+        MatchedKeywords = null;
+        MissingKeywords = null;
+        MatchEngine = null;
+        MatchedAt = null;
+    }
 }
