@@ -28,7 +28,7 @@
     </div>
     <div class="card stat">
       <span class="stat-label">Average match score</span>
-      <span class="stat-value">{{ d.byStatus.Offer}}</span>
+      <span class="stat-value">{{ d.averageMatchScore !== null ? d.averageMatchScore + '%' : '–' }}</span>
       <span class="stat-hint">From resume matches</span>
     </div>
   </section>

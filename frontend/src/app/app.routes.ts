@@ -6,6 +6,7 @@ import { JobFormPage } from './pages/job-form/job-form-page';
 import { JobListPage } from './pages/job-list/job-list-page';
 import { LoginPage } from './pages/login/login-page';
 import { RegisterPage } from './pages/register/register-page';
+import { ProfilePage } from './pages/profile/profile-page';
 
 export const routes: Routes = [
   // Public pages (only when logged out)
@@ -23,6 +24,7 @@ export const routes: Routes = [
       { path: 'jobs/new', component: JobFormPage, title: 'Add application · JobTrack AI' },   // before jobs/:id
       { path: 'jobs/:id', component: JobDetailPage, title: 'Application · JobTrack AI' },
       { path: 'jobs/:id/edit', component: JobFormPage, title: 'Edit application · JobTrack AI' },
+      { path: 'profile', component: ProfilePage, title: 'Profile · JobTrack AI' },
     ],
   },
 

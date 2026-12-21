@@ -27,25 +27,65 @@
   <section class="two-columns">
     <div class="card">
       <h2>Resume match</h2>
-      <dl class="details">
-        <dt>Company</dt>
-        <dd>{{ j.company }}</dd>
-        <dt>Role</dt>
-        <dd>{{ j.role }}</dd>
-        <dt>Location</dt>
-        <dd>{{ j.location }}</dd>
-        <dt>Status</dt>
-        <dd><app-status-badge [status]="j.status" /></dd>
-        <dt>Applied on</dt>
-        <dd>{{ j.appliedOn | date: 'mediumDate' }}</dd>
-        <dt>Added</dt>
-        <dd>{{ j.createdAt | date: 'mediumDate' }}</dd>
-      </dl>
+
+      @if (j.matchScore !== null) {
+        <div class="match-result">
+          <app-score-ring [score]="j.matchScore" />
+          <div>
+            <p>{{ j.matchSummary }}</p>
+            <p class="muted small">By {{ j.matchEngine }} · {{ j.matchedAt | date: 'medium' }}</p>
+          </div>
+        </div>
+
+        @if (j.matchedKeywords.length > 0) {
+          <h3>Skills you have</h3>
+          <div class="chips">
+            @for (keyword of j.matchedKeywords; track keyword) {
+              <span class="chip chip-good">{{ keyword }}</span>
+            }
+          </div>
+        }
+
+        @if (j.missingKeywords.length > 0) {
+          <h3>Skills missing from your resume</h3>
+          <div class="chips">
+            @for (keyword of j.missingKeywords; track keyword) {
+              <span class="chip chip-missing">{{ keyword }}</span>
+            }
+          </div>
+        }
+      } @else {
+        <p class="muted">See how well your resume matches this job and which skills are missing.</p>
+      }
+
+      @if (matchError()) {
+        <div class="alert alert-error">{{ matchError() }}</div>
+      }
+
+      @if (!j.jobDescription) {
+        <p class="hint">
+          Add the job description first: <a [routerLink]="['/jobs', j.id, 'edit']">edit this application</a>.
+        </p>
+      }
+
+      <div class="form-actions start">
+        <button class="btn btn-primary" type="button" (click)="runMatch()" [disabled]="matching() || !j.jobDescription">
+          {{ matching() ? 'Checking…' : j.matchScore !== null ? 'Check again' : 'Check match' }}
+        </button>
+      </div>
+      <p class="muted small">Uses the resume text saved on your <a routerLink="/profile">Profile</a>.</p>
     </div>
 
     <div class="card">
       <h2>Notes</h2>
       <p class="pre-wrap">{{ j.notes || 'No notes yet.' }}</p>
+
+      <h2>Job description</h2>
+      @if (j.jobDescription) {
+        <div class="jd-text pre-wrap">{{ j.jobDescription }}</div>
+      } @else {
+        <p class="muted">Not added yet.</p>
+      }
     </div>
   </section>
 } @else if (!error()) {

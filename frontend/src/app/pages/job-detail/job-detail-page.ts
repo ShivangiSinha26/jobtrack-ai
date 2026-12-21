@@ -4,17 +4,13 @@ import { Router, RouterLink } from '@angular/router';
 import { getErrorMessage } from '../../core/http-error';
 import { JobService } from '../../core/job.service';
 import { JobApplication } from '../../core/models';
+import { ScoreRing } from '../../shared/score-ring';
 import { StatusBadge } from '../../shared/status-badge';
 
 @Component({
   selector: 'app-job-detail-page',
-  imports: [RouterLink, DatePipe, StatusBadge],
+  imports: [RouterLink, DatePipe, StatusBadge, ScoreRing],
   templateUrl: './job-detail-page.html',
-  styles: [`
-    .details { display: grid; grid-template-columns: 120px 1fr; gap: 10px 16px; margin: 0; }
-    .details dt { color: var(--muted); }
-    .details dd { margin: 0; }
-    `],
 })
 export class JobDetailPage implements OnInit {
   private readonly jobService = inject(JobService);
@@ -24,11 +20,29 @@ export class JobDetailPage implements OnInit {
 
   readonly job = signal<JobApplication | null>(null);
   readonly error = signal<string | null>(null);
+  readonly matching = signal(false);
+  readonly matchError = signal<string | null>(null);
 
   ngOnInit(): void {
     this.jobService.getById(Number(this.id())).subscribe({
       next: (job) => this.job.set(job),
       error: (err) => this.error.set(getErrorMessage(err)),
+    });
+  }
+
+  runMatch(): void {
+    this.matching.set(true);
+    this.matchError.set(null);
+
+    this.jobService.match(Number(this.id())).subscribe({
+      next: (job) => {
+        this.job.set(job);
+        this.matching.set(false);
+      },
+      error: (err) => {
+        this.matchError.set(getErrorMessage(err));
+        this.matching.set(false);
+      },
     });
   }
 

@@ -59,6 +59,13 @@
             <td>{{ job.role }}</td>
             <td><app-status-badge [status]="job.status" /></td>
             <td>{{ job.appliedOn | date: 'mediumDate' }}</td>
+            <td>
+              @if (job.matchScore !== null) {
+                <span [class]="scoreClass(job.matchScore)">{{ job.matchScore }}%</span>
+              } @else {
+                <span class="muted">–</span>
+              }
+            </td>
             <td class="actions-col">
               <a class="btn btn-small" [routerLink]="['/jobs', job.id, 'edit']">Edit</a>
               <button class="btn btn-small btn-danger" type="button" (click)="remove(job)">Delete</button>

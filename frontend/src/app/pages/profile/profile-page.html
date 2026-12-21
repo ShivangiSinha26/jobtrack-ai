@@ -1,0 +1,53 @@
+<div class="page-header">
+  <div>
+    <h1>Profile</h1>
+    <p class="muted">Your resume text is used to check how well you match each job.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+@if (saved()) {
+  <div class="alert alert-success">Profile saved.</div>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else {
+  <form class="card form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-grid">
+      <label class="field">
+        <span>Full name *</span>
+        <input type="text" formControlName="fullName" />
+        @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+          <small class="error-text">Enter your name.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Email</span>
+        <input type="email" [value]="email()" disabled />
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Resume text</span>
+      <textarea
+        formControlName="resumeText"
+        rows="18"
+        placeholder="Open your resume in Word, press Ctrl+A, Ctrl+C, then paste it here with Ctrl+V."
+      ></textarea>
+      <small class="muted">{{ form.controls.resumeText.value.length }} / 30,000 characters</small>
+      @if (form.controls.resumeText.invalid) {
+        <small class="error-text">The resume text is too long.</small>
+      }
+    </label>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save profile' }}
+      </button>
+    </div>
+  </form>
+}

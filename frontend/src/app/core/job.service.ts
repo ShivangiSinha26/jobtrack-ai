@@ -37,6 +37,10 @@ export class JobService {
     return this.http.delete<void>(`${this.url}/${id}`);
   }
 
+  match(id: number): Observable<JobApplication> {
+    return this.http.post<JobApplication>(`${this.url}/${id}/match`, {});
+  }
+  
   getDashboard(): Observable<Dashboard> {
     return this.http.get<Dashboard>(`${API_BASE_URL}/dashboard`);
   }

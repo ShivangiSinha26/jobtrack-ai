@@ -63,6 +63,18 @@
       <textarea formControlName="notes" rows="3" placeholder="Referral, recruiter name, interview dates…"></textarea>
     </label>
 
+    <label class="field">
+      <span>Job description</span>
+      <textarea
+        formControlName="jobDescription"
+        rows="10"
+        placeholder="Paste the full job description here. It's used to check how well your resume matches."
+      ></textarea>
+      @if (isInvalid('jobDescription')) {
+        <small class="error-text">The job description is too long (max 20,000 characters).</small>
+      }
+    </label>
+
     <div class="form-actions">
       <a class="btn" routerLink="/jobs">Cancel</a>
       <button class="btn btn-primary" type="submit" [disabled]="saving()">

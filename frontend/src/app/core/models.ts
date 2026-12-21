@@ -14,6 +14,13 @@ export interface JobApplication {
   appliedOn: string;            // "2026-12-13"
   notes: string | null;
   createdAt: string;
+  jobDescription: string | null;
+  matchScore: number | null;
+  matchSummary: string | null;
+  matchedKeywords: string[];
+  missingKeywords: string[];
+  matchEngine: string | null;
+  matchedAt: string | null;
 }
 
 export interface JobApplicationRequest {
@@ -24,6 +31,7 @@ export interface JobApplicationRequest {
   status: ApplicationStatus;
   appliedOn: string | null;
   notes: string | null;
+  jobDescription: string | null;
 }
 
 export interface LoginRequest {
@@ -50,5 +58,18 @@ export interface Dashboard {
   appliedLast7Days: number;
   appliedLast30Days: number;
   responseRate: number;
+  averageMatchScore: number | null;
   recent: JobApplication[];
+}
+
+export interface Profile {
+  fullName: string;
+  email: string;
+  resumeText: string | null;
+  createdAt: string;
+}
+
+export interface UpdateProfileRequest {
+  fullName: string;
+  resumeText: string | null;
 }

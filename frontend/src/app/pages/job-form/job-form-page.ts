@@ -33,6 +33,7 @@ export class JobFormPage implements OnInit {
     status: ['Applied' as ApplicationStatus, Validators.required],
     appliedOn: [todayAsString(), Validators.required],
     notes: ['', Validators.maxLength(2000)],
+    jobDescription: ['', Validators.maxLength(20000)],
   });
 
   ngOnInit(): void {
@@ -53,6 +54,7 @@ export class JobFormPage implements OnInit {
           status: job.status,
           appliedOn: job.appliedOn,
           notes: job.notes ?? '',
+          jobDescription: job.jobDescription ?? '',
         });
         this.loading.set(false);
       },
@@ -83,6 +85,7 @@ export class JobFormPage implements OnInit {
       status: value.status,
       appliedOn: value.appliedOn || null,
       notes: emptyToNull(value.notes),
+      jobDescription: emptyToNull(value.jobDescription),
     };
 
     const id = this.id();
