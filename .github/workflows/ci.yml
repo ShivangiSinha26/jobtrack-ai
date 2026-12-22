@@ -1,0 +1,50 @@
+# Runs automatically on GitHub every time you push to main (or open a pull request).
+# Green tick = backend tests pass and the Angular app builds.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (.NET build + tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'     # Change to '11.0.x' if your .csproj says net11.0
+
+      - name: Restore
+        run: dotnet restore backend/JobTrack.Api.Tests
+
+      - name: Build
+        run: dotnet build backend/JobTrack.Api.Tests --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test backend/JobTrack.Api.Tests --no-build --configuration Release --verbosity normal
+
+  frontend:
+    name: Frontend (Angular build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npx ng build
